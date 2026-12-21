@@ -75,3 +75,9 @@ h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:300}
 .project-page .performance-media-pair .performance-video{min-width:0;width:100%;max-width:none;margin:0}
 @media(max-width:700px){.performance-media-pair{grid-template-columns:minmax(0,1fr);gap:20px}.performance-media-pair .event-flyer{width:100%;max-width:300px;justify-self:center}}
 @media(max-width:540px){.gallery-row--mixed{grid-template-columns:minmax(0,1fr)}.gallery-row--mixed .gallery-item--portrait{width:100%;max-width:280px;justify-self:center}}
+
+.gallery-triptych{align-items:center}
+@media(max-width:800px), (pointer:coarse) and (max-height:500px){
+  .gallery-media-row.gallery-triptych{grid-template-columns:1fr;max-width:480px}
+  .gallery-triptych video{max-height:85svh;object-fit:contain;background:#000}
+}

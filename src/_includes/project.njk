@@ -36,11 +36,11 @@ layout: base.njk
   {% endif %}
   {% if not videoFlyer %}<div class="gallery">{% endif %}
   {% if mediaGallery %}
-    <div class="gallery-row gallery-media-row" style="--gallery-columns: {{ mediaColumns }}; --gallery-width: {{ mediaGalleryWidth | default(1080) }}px; --portrait-columns: {{ mediaPortraitColumns }}">
+    <div class="gallery-row gallery-media-row{% if mediaTriptych %} gallery-triptych{% endif %}" style="--gallery-columns: {{ mediaColumns }}; --gallery-width: {{ mediaGalleryWidth | default(1080) }}px; --portrait-columns: {{ mediaPortraitColumns }}">
     {% for image in mediaGallery %}
       <figure class="gallery-media-{{ image.kind }}"{% if image.poster %} style="order:0"{% endif %}>
       {% if image.kind == 'video' %}
-        <video controls playsinline {% if image.poster %}poster="{{ (page.url + image.poster) | url }}" preload="none"{% else %}preload="metadata"{% endif %} width="{{ image.width }}" height="{{ image.height }}" aria-label="{{ image.alt | escape }}">
+        <video controls playsinline {% if image.poster %}poster="{{ (page.url + image.poster) | url }}" preload="{% if mediaTriptych %}metadata{% else %}none{% endif %}"{% else %}preload="metadata"{% endif %} width="{{ image.width }}" height="{{ image.height }}" aria-label="{{ image.alt | escape }}">
           <source src="{{ (page.url + image.src) | url }}" type="video/mp4">
           <a href="{{ (page.url + image.src) | url }}">Watch video documentation</a>
         </video>

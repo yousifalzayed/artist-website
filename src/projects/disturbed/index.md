@@ -5,11 +5,12 @@ year: "2025"
 residency: SAIC Galleries, Chicago
 exhibition: SAIC Galleries, Chicago
 residencyCredit: "In Collaboration with Tirtza Even."
-mediaGalleryWidth: 480
+mediaGalleryWidth: 1080
+mediaTriptych: true
 order: 0.5
 cover: images/installation.webp
 coverAlt: Two views of panoramic projections in a dark gallery
-mediaColumns: "minmax(0,1fr)"
+mediaColumns: "repeat(3,minmax(0,1fr))"
 mediaPortraitColumns: "minmax(0,1fr)"
 mediaGallery:
   - kind: square
