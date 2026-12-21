@@ -8,7 +8,7 @@ description: "Yousif Alzayed is an interdisciplinary artist based in Kuwait City
 {% for project in collections.selectedWorks %}
   <a class="work" href="{{ project.url | url }}">
     <div class="work-image"><img src="{{ (project.url + project.data.cover) | url }}" alt="{{ project.data.coverAlt | escape }}" {% if loop.index > 3 %}loading="lazy"{% endif %} width="1000" height="1000"></div>
-    <div class="work-label"><h2>{{ project.data.title }}</h2><span>{{ project.data.year }}</span></div>
+    <div class="work-label"><h2>{{ project.data.title }}</h2><span>{{ project.data.year }}{% if project.data.residency %} · {{ project.data.residency | escape }}{% endif %}</span></div>
   </a>
 {% endfor %}
 </div>
