@@ -6,20 +6,42 @@ title: Interactive Interview
 <a class="back" href="../">← Phases</a>
 <h1 class="interview-title">Interactive Interview</h1><p class="meta">2026</p>
 <style>
-.interview-title{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.interview-title,.interview-title + .meta{text-align:center}
+.interview-title{margin:12px 0 4px}
+#screen{min-width:0;background:#000;color:#fff}
+#screen [hidden]{display:none}
+#start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;width:100%;aspect-ratio:16/9;font:inherit;font-size:clamp(16px,1.56vw,22px);line-height:1.46;padding:5% 5% 3%;border:0;background:black;color:white;text-align:center;cursor:pointer}
+#start [lang="ar"]{font-size:1.12em;line-height:1.55}
+#start svg{opacity:.72}
+#start:focus-visible{outline:2px solid white;outline-offset:-5px}
+#dial button,#questions button{touch-action:manipulation}
+#plate button{touch-action:none}
+
 #phone{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);margin:2rem auto;max-width:1160px}
 #phone video{display:block;width:100%;aspect-ratio:16/9;background:black}
-#dial{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;border-radius:50%;background:#f4f3ef;border:1px solid #ccc;touch-action:none;user-select:none}
+#dial{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;border-radius:50%;background:#f4f3ef;border:1px solid #ccc;touch-action:pan-y;user-select:none}
 #dial:after{content:"";position:absolute;right:8%;bottom:24%;width:14%;height:2px;background:#222;transform:rotate(-40deg);pointer-events:none}
 #plate{position:absolute;inset:0;border-radius:50%}
 #dial button{position:absolute;transform:translate(-50%,-50%);border:1px solid #ccc;border-radius:50%;background:white;color:#161616;width:17%;aspect-ratio:1;cursor:pointer;font:inherit;font-size:clamp(16px,1.5vw,23px);padding:0}
-#dial button[aria-pressed=true],#dial button:hover{background:#191919;color:white}
+#dial button[aria-pressed=true]{background:#191919;color:white}
 #dial #intro{left:50%;top:50%;width:46%;overflow:hidden;background:black}
 #intro img{width:100%;display:block}
 #questions{container-type:inline-size;max-width:1160px;margin:2rem auto}
 #questions button{display:grid;grid-template-columns:1.5rem 1.12fr 1fr;gap:1rem;align-items:baseline;text-align:left;width:100%;padding:.9rem 0;background:none;border:0;border-top:1px solid #ccc;font:inherit;color:inherit;cursor:pointer}
 #questions button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:760px){ #phone{grid-template-columns:1fr}#dial{width:min(82%,320px)}}
+@media(hover:hover){ #dial button:hover{background:#191919;color:white}}
+@media(max-width:850px){
+  main:has(.interview-title){margin-top:24px}
+  .interview-title{font-size:clamp(24px,6vw,32px);margin-top:4px}
+  .interview-title + .meta{margin:4px 0}
+  #phone{grid-template-columns:minmax(0,1fr);gap:18px;margin:14px auto 24px;max-width:580px}
+  #dial{width:min(100%,clamp(264px,38svh,330px))}
+  #start{font-size:clamp(15px,4vw,18px);gap:.7em;padding:16px 12px 12px}
+  #questions{margin-top:20px}
+  #screen{scroll-margin-top:12px}
+  #dial button{min-width:44px}
+  .project-page .back{display:inline-flex;align-items:center;min-height:44px}
+}
 #questions [lang="ar"]{text-align:right;line-height:1.7}
 #questions button{font-size:clamp(14px,1.52cqw,16px)}
 @container (max-width:890px){
@@ -28,7 +50,15 @@ title: Interactive Interview
 }
 </style>
 <div id="phone">
-<video id="film" playsinline controls preload="metadata" src="../videos/video10.mp4#t=0.2" aria-label="Interview introduction — مقدمة المقابلة"></video>
+<div id="screen">
+<button type="button" id="start">
+<span>Dear Guests, you may dial numbers 1–9 to listen to an interview between Mutaira, an expert Sadu weaver, and Sharifa Abu Shalfa, a member of Sadu Society.</span>
+<span lang="ar" dir="rtl">ضيوفنا الأعزاء، تقدرون تختارون من الارقام من ١–٩ عشان تسمعون مقابلة ما بين مطيره من الناسجات الاوائل و شريفة بوشلفه عضو جمعية السدو الحرفية.</span>
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>
+<span class="sr-only">Play introduction</span>
+</button>
+<video id="film" hidden playsinline controls preload="none" aria-label="Interview introduction — مقدمة المقابلة"></video>
+</div>
 <div id="dial" role="group" aria-label="Tap or turn a number to play — اضغط على رقم أو أدر القرص للتشغيل">
 <div id="plate"></div>
 <button id="intro" aria-label="Replay introduction — إعادة تشغيل المقدمة"><img alt="" src="../images/label.jpg"></button>
@@ -51,10 +81,16 @@ function play(n,angle=0){
  sound.pause()
  if(n){sound.currentTime=0;sound.play().catch(()=>{})}
  document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===n)))
+ get('start').hidden=true
+ film.hidden=false
  film.src='../videos/video'+(n||10)+'.mp4'
  film.setAttribute('aria-label',titles[n]+' — '+arabic[n])
  film.play().catch(()=>{})
+ const screen=get('screen')
+ if(screen.getBoundingClientRect().top<0 || screen.getBoundingClientRect().bottom>window.innerHeight)screen.scrollIntoView({block:'start'})
 }
+get('start').onclick=()=>play(0)
+film.onended=()=>{film.hidden=true;get('start').hidden=false;document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed','false'))}
 get('intro').onclick=()=>play(0)
 for(let n=1;n<=9;n++){
  const a=(-25-(n-1)*32)*Math.PI/180
