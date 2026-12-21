@@ -1,0 +1,221 @@
+---
+layout: base.njk
+title: Interactive Interview
+---
+<article class="project-page">
+<a class="back" href="../">← Phases</a>
+<h1 class="interview-title">Interactive Interview</h1><p class="meta">2026</p>
+<style>
+.interview-title,.interview-title + .meta{text-align:left}
+.interview-title{margin:12px 0 4px}
+#screen{min-width:0;background:#000;color:#fff}
+#screen [hidden]{display:none}
+#start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;width:100%;aspect-ratio:16/9;font:inherit;font-size:clamp(16px,1.56vw,22px);line-height:1.46;padding:5% 5% 3%;border:0;background:black;color:white;text-align:center;cursor:pointer}
+#start [lang="ar"]{font-size:1.12em;line-height:1.55}
+#start svg{opacity:.72}
+#start:focus-visible{outline:2px solid white;outline-offset:-5px}
+#dial button,#questions button{touch-action:manipulation}
+#dial #plate button{touch-action:none;-webkit-user-drag:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+
+#phone{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);margin:2rem auto;max-width:1160px}
+#phone video{display:block;width:100%;aspect-ratio:16/9;background:black}
+#dial{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;border-radius:50%;background:#f4f3ef;border:1px solid #ccc;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#dial:after{content:"";position:absolute;right:8%;bottom:24%;width:14%;height:2px;background:#222;transform:rotate(-40deg);pointer-events:none}
+#plate{position:absolute;inset:0;border-radius:50%}
+#dial button{position:absolute;transform:translate(-50%,-50%);border:1px solid #ccc;border-radius:50%;background:white;color:#161616;width:17%;aspect-ratio:1;cursor:pointer;font:inherit;font-size:clamp(16px,1.5vw,23px);padding:0}
+#dial button[data-held],#dial button[aria-pressed=true]{background:#191919;color:white}
+#dial #intro{left:50%;top:50%;width:46%;overflow:hidden;background:black}
+#intro img{width:100%;display:block}
+#questions{container-type:inline-size;max-width:1160px;margin:2rem auto}
+#questions button{display:grid;grid-template-columns:1.5rem 1.12fr 1fr;gap:1rem;align-items:baseline;text-align:left;width:100%;padding:.9rem 0;background:none;border:0;border-top:1px solid #ccc;font:inherit;color:inherit;cursor:pointer}
+#questions button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+@media(hover:hover){ #dial button:hover{background:#191919;color:white}}
+@media(max-width:850px){
+  main:has(.interview-title){margin-top:24px}
+  .interview-title{font-size:clamp(24px,6vw,32px);margin-top:4px}
+  .interview-title + .meta{margin:4px 0}
+  #phone{grid-template-columns:minmax(0,1fr);gap:18px;margin:14px auto 24px;max-width:580px}
+  #dial{width:min(100%,clamp(264px,38svh,330px))}
+  #start{font-size:clamp(15px,4vw,18px);gap:.7em;padding:16px 12px 12px}
+  #questions{margin-top:20px}
+  #screen{scroll-margin-top:12px}
+  #dial button{min-width:44px}
+  .project-page .back{display:inline-flex;align-items:center;min-height:44px}
+}
+#questions [lang="ar"]{text-align:right;line-height:1.7}
+#questions button{font-size:clamp(14px,1.52cqw,16px)}
+@container (max-width:890px){
+  #questions button{grid-template-columns:1.2rem 1fr;gap:.4rem;font-size:1rem}
+  #questions [lang="ar"]{grid-column:2}
+}
+</style>
+<div id="phone">
+<div id="screen">
+<button type="button" id="start">
+<span>Dear Guests, you may dial numbers 1–9 to listen to an interview between Mutaira, an expert Sadu weaver, and Sharifa Abu Shalfa, a member of Sadu Society.</span>
+<span lang="ar" dir="rtl">ضيوفنا الأعزاء، تقدرون تختارون من الارقام من ١–٩ عشان تسمعون مقابلة ما بين مطيره من الناسجات الاوائل و شريفة بوشلفه عضو جمعية السدو الحرفية.</span>
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>
+<span class="sr-only">Play introduction</span>
+</button>
+<video id="film" hidden playsinline controls preload="none" aria-label="Interview introduction — مقدمة المقابلة"></video>
+</div>
+<div id="dial" role="group" aria-label="Tap or turn a number to play — اضغط على رقم أو أدر القرص للتشغيل">
+<div id="plate"></div>
+<button id="intro" aria-label="Replay introduction — إعادة تشغيل المقدمة"><img alt="" src="../images/label.jpg"></button>
+</div></div>
+<div id="questions"></div>
+<script>
+(()=>{
+const get=id=>document.getElementById(id),plate=get('plate'),dial=get('dial')
+const arabic=['المقدمة','ما هو السدو؟','كيف بدأت رحلتكِ مع السدو؟','كيف تعلّمتِ نقوش السدو والأسس الحسابية التي تقوم عليها؟','ما دلالة نقشة الشجرة في السدو؟','كم من الوقت يستغرق نسج قطعة واحدة؟','كيف تقضين وقتكِ أثناء النسج؟','كيف يشارك أفراد الأسرة في عملية النسج؟','كيف تغيّر السدو مع مرور الوقت؟','كيف ترين مستقبل حياكة السدو؟']
+const titles=['Introduction','What is Sadu?','How did your journey with Sadu begin?','How did you learn the patterns and their mathematics?','What does the Shajarah pattern mean?','How long does it take to weave a piece?','How do you pass the time while weaving?','How does the family take part?','How has Sadu changed over time?','What future do you see for Sadu?']
+let drag,animation,film=get('film'),pending,checkTouch
+const source=n=>'../videos/video'+(n||10)+'.mp4'
+function discardPending(){
+ if(!pending)return
+ pending.removeAttribute('src')
+ pending.load()
+ pending=null
+}
+function prepare(n){
+ discardPending()
+ pending=document.createElement('video')
+ pending.controls=true
+ pending.playsInline=true
+ pending.preload='auto'
+ pending.src=source(n)
+ pending.load()
+}
+const stopAngle=n=>60+(n-1)*32
+function finish(e,activate){
+ if(!drag || (e && e.pointerId!==drag.id))return
+ const {button,n,angle,moved}=drag
+ drag=null
+ button.removeAttribute("data-held")
+ if(activate)play(n,moved?angle:null)
+ else {plate.style.transform='';discardPending()}
+}
+// Keep the selected digit independently of the rotating plate and capture lifetime.
+dial.addEventListener('dragstart',e=>e.preventDefault())
+window.addEventListener('mouseup',e=>{
+ if(e.button===0 && drag?.type==='mouse')finish(null,true)
+},true)
+window.addEventListener('touchend',e=>{
+ if(e.touches.length)return
+ if(drag?.type==='touch')finish(null,true)
+ else if(checkTouch===film && film.paused && !film.ended)film.play().catch(()=>{})
+ checkTouch=null
+},true)
+window.addEventListener('pointerup',e=>{
+ if(!drag || drag.id!==e.pointerId)return
+ finish(e,true)
+ if(e.pointerType==='touch'){
+  const released=film
+  checkTouch=released
+  setTimeout(()=>{if(checkTouch===released)checkTouch=null},350)
+ }
+},true)
+// Mouse release can still arrive after a cancelled pointer stream.
+window.addEventListener('pointercancel',e=>{
+ if(drag?.type!=='mouse')finish(e,false)
+},true)
+window.addEventListener('blur',()=>finish(null,false))
+window.addEventListener('pagehide',()=>finish(null,false))
+function move(e){
+ if(!drag || e.pointerId!==drag.id)return
+ if(drag.type==='mouse' && !(e.buttons&1)){finish(null,true);return}
+ if(drag.angle>=stopAngle(drag.n))return
+ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true
+ const samples=e.getCoalescedEvents?.() || []
+ for(const point of [...samples,e]){
+ const now=position(point)
+ drag.angle=Math.max(0,Math.min(stopAngle(drag.n),drag.angle+(now-drag.last+540)%360-180))
+ drag.last=now
+ if(drag.angle>=stopAngle(drag.n))break
+ }
+ plate.style.transform='rotate('+drag.angle+'deg)'
+}
+window.addEventListener('pointermove',move,true)
+window.addEventListener('mousemove',e=>{
+ if(drag?.type==='mouse' && !(e.buttons&1))finish(null,true)
+},true)
+function play(n,angle=null){
+ document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===n)))
+ get('start').hidden=true
+ checkTouch=null
+ if(pending && pending.getAttribute('src')===source(n) && !pending.error){
+  const old=film
+  old.onended=null
+  old.pause()
+  film=pending
+  pending=null
+  film.id='film'
+  film.onended=ended
+  old.replaceWith(film)
+  old.removeAttribute('src')
+  old.load()
+ }else{
+  discardPending()
+  film.src=source(n)
+ }
+ film.hidden=false
+ film.setAttribute('aria-label',titles[n]+' — '+arabic[n])
+ film.play().catch(()=>{})
+ animation?.cancel()
+ if(n && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const end=stopAngle(n)
+ const frames=angle===null?[0,end,0]:[angle,0]
+ animation=plate.animate(frames.map(a=>({transform:'rotate('+a+'deg)'})),{duration:angle===null?450+n*90:Math.min(550,120+angle*1.5),easing:'ease-in-out'})
+ }
+ plate.style.transform=''
+ const screen=get('screen')
+ if(screen.getBoundingClientRect().top<0 || screen.getBoundingClientRect().bottom>window.innerHeight)screen.scrollIntoView({block:'start'})
+}
+get('start').onclick=()=>play(0)
+function ended(){film.hidden=true;get('start').hidden=false;document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed','false'))}
+film.onended=ended
+get('intro').onclick=()=>play(0)
+for(let n=1;n<=9;n++){
+ const a=(-25-(n-1)*32)*Math.PI/180
+ for(const target of [plate,get('questions')]){
+ const b=document.createElement('button')
+ b.dataset.track=n
+ if(target===plate){
+   b.textContent=n
+   b.setAttribute('aria-label',n+' '+titles[n]+' — '+arabic[n])
+ }else{
+   const number=document.createElement('span'),en=document.createElement('span'),ar=document.createElement('span')
+   number.textContent=n
+   en.textContent=titles[n]
+   ar.lang='ar'
+   ar.dir='rtl'
+   ar.textContent=arabic[n]
+   b.append(number,en,ar)
+ }
+ b.onclick=e=>{if(target!==plate || e.detail===0)play(n)}
+ target.append(b)
+ if(target===plate){
+ b.style.left=50+38*Math.cos(a)+'%'
+ b.style.top=50+38*Math.sin(a)+'%'
+ b.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0)return
+  if(e.pointerType!=='mouse')e.preventDefault()
+  if(drag)finish(null,false)
+  checkTouch=null
+  if(e.pointerType==='touch')prepare(n)
+  animation?.cancel()
+  b.setAttribute('data-held','')
+  drag={type:e.pointerType,button:b,id:e.pointerId,n,last:position(e),angle:0,x:e.clientX,y:e.clientY,moved:false}
+  if(e.pointerType!=='mouse'){
+   try{dial.setPointerCapture(e.pointerId)}catch{}
+  }
+ }
+
+ }
+ }
+}
+function position(e){const r=dial.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI}
+document.addEventListener('keydown',e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-9]$/.test(e.key))play(+e.key)})
+})()
+</script>
+</article>

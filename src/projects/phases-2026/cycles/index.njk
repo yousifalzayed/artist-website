@@ -1,0 +1,45 @@
+---
+layout: base.njk
+title: "Phases — Shajarah"
+---
+<style>
+.shajarah .overview,.shajarah .details{display:grid;gap:clamp(14px,2vw,30px);align-items:start}
+.shajarah .overview{grid-template-columns:minmax(19rem,1fr) minmax(0,2.15fr);margin:2rem 0 clamp(14px,2vw,30px);gap:3vw}
+.shajarah .details{grid-template-columns:minmax(0,1152fr) repeat(2,minmax(0,1367fr))}
+.shajarah .note{max-width:52ch;line-height:1.55}
+.shajarah .note p{margin:0 0 1em}
+.shajarah .note .specs{margin:2em 0 0;font-size:.92em;line-height:1.6}
+.shajarah :is(.overview,.details) a{display:block;cursor:zoom-in}
+.shajarah img{display:block;width:100%;height:auto;max-height:none}
+.shajarah .event{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(8px,1vw,16px);align-items:center}
+.shajarah .event a:first-child{grid-row:span 2}
+@media(max-width:960px){.shajarah .overview{grid-template-columns:1fr;gap:24px}.shajarah .note{max-width:66ch}}
+@media(max-width:700px){
+ main:has(.shajarah){margin-top:24px}
+ .shajarah .back{display:inline-flex;align-items:center;min-height:44px}
+ .shajarah .overview,.shajarah .details{grid-template-columns:1fr;gap:16px}
+ .shajarah .overview{margin:1em 0 16px}
+ .shajarah .event{grid-template-columns:1fr 1fr}
+ .shajarah .event a:first-child{grid-area:1/1/2/3}
+}
+</style>
+<article class="project-page shajarah">
+<a class="back" href="../">← Phases</a>
+<div class="overview">
+<div class="note">
+<p>This work compares the process of Sadu weaving to ecological time scales, drawing on the natural growth and branching of trees. Each horizontal stitch carries the weight of slow growth, one of the governing forces that help create a Sadu weaving.</p>
+<p>This weave uses Shajarah as the central pattern, with the Dhallah and Aein patterns along the edges.</p>
+<p class="specs">150 cm × 28 cm<br>316 Warp Ends, 134 Weft Picks</p>
+</div>
+<div class="event" role="group" aria-label="Exhibition photographs">
+<a href="../images/Artwork%202.webp"><img src="../images/Artwork%202.webp" width="2048" height="1365" alt="Full weaving suspended beneath a light in front of a mirror" fetchpriority="high"></a>
+<a href="../images/Artwork2-a.webp"><img src="../images/Artwork2-a.webp" width="2048" height="1365" alt="Angled view of the illuminated weaving and its reflection"></a>
+<a href="../images/close-up-2.webp"><img src="../images/close-up-2.webp" width="2048" height="1365" alt="Close view of the tree motif and exposed warp under the exhibition lighting"></a>
+</div>
+</div>
+<div class="details" role="group" aria-label="Studio photographs">
+<a href="../images/SADI-Textiles-Alzayed-01.webp"><img src="../images/SADI-Textiles-Alzayed-01.webp" width="1152" height="2048" alt="Full length of the multicoloured Sadu weaving with exposed warp threads" loading="lazy"></a>
+<a href="../images/SADI-Textiles-Alzayed-04.webp"><img src="../images/SADI-Textiles-Alzayed-04.webp" width="1367" height="2048" alt="Upper detail of the Shajarah pattern with a crescent and tree" loading="lazy"></a>
+<a href="../images/SADI-Textiles-Alzayed-10.webp"><img src="../images/SADI-Textiles-Alzayed-10.webp" width="1367" height="2048" alt="Lower detail where loose warp threads meet a woven band and fringe" loading="lazy"></a>
+</div>
+</article>
