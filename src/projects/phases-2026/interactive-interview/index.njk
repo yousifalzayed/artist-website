@@ -66,10 +66,26 @@ title: Interactive Interview
 <div id="questions"></div>
 <script>
 (()=>{
-const get=id=>document.getElementById(id),film=get('film'),plate=get('plate'),dial=get('dial')
+const get=id=>document.getElementById(id),plate=get('plate'),dial=get('dial')
 const arabic=['المقدمة','ما هو السدو؟','كيف بدأت رحلتكِ مع السدو؟','كيف تعلّمتِ نقوش السدو والأسس الحسابية التي تقوم عليها؟','ما دلالة نقشة الشجرة في السدو؟','كم من الوقت يستغرق نسج قطعة واحدة؟','كيف تقضين وقتكِ أثناء النسج؟','كيف يشارك أفراد الأسرة في عملية النسج؟','كيف تغيّر السدو مع مرور الوقت؟','كيف ترين مستقبل حياكة السدو؟']
 const titles=['Introduction','What is Sadu?','How did your journey with Sadu begin?','How did you learn the patterns and their mathematics?','What does the Shajarah pattern mean?','How long does it take to weave a piece?','How do you pass the time while weaving?','How does the family take part?','How has Sadu changed over time?','What future do you see for Sadu?']
-let drag,animation
+let drag,animation,film=get('film'),pending,checkTouch
+const source=n=>'../videos/video'+(n||10)+'.mp4'
+function discardPending(){
+ if(!pending)return
+ pending.removeAttribute('src')
+ pending.load()
+ pending=null
+}
+function prepare(n){
+ discardPending()
+ pending=document.createElement('video')
+ pending.controls=true
+ pending.playsInline=true
+ pending.preload='auto'
+ pending.src=source(n)
+ pending.load()
+}
 const stopAngle=n=>60+(n-1)*32
 function finish(e,activate){
  if(!drag || (e && e.pointerId!==drag.id))return
@@ -77,7 +93,7 @@ function finish(e,activate){
  drag=null
  button.removeAttribute("data-held")
  if(activate)play(n,moved?angle:null)
- else plate.style.transform=''
+ else {plate.style.transform='';discardPending()}
 }
 // Keep the selected digit independently of the rotating plate and capture lifetime.
 dial.addEventListener('dragstart',e=>e.preventDefault())
@@ -85,9 +101,20 @@ window.addEventListener('mouseup',e=>{
  if(e.button===0 && drag?.type==='mouse')finish(null,true)
 },true)
 window.addEventListener('touchend',e=>{
- if(drag?.type==='touch' && !e.touches.length)finish(null,true)
+ if(e.touches.length)return
+ if(drag?.type==='touch')finish(null,true)
+ else if(checkTouch===film && film.paused && !film.ended)film.play().catch(()=>{})
+ checkTouch=null
 },true)
-window.addEventListener('pointerup',e=>finish(e,true),true)
+window.addEventListener('pointerup',e=>{
+ if(!drag || drag.id!==e.pointerId)return
+ finish(e,true)
+ if(e.pointerType==='touch'){
+  const released=film
+  checkTouch=released
+  setTimeout(()=>{if(checkTouch===released)checkTouch=null},350)
+ }
+},true)
 // Mouse release can still arrive after a cancelled pointer stream.
 window.addEventListener('pointercancel',e=>{
  if(drag?.type!=='mouse')finish(e,false)
@@ -115,8 +142,23 @@ window.addEventListener('mousemove',e=>{
 function play(n,angle=null){
  document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===n)))
  get('start').hidden=true
+ checkTouch=null
+ if(pending && pending.getAttribute('src')===source(n) && !pending.error){
+  const old=film
+  old.onended=null
+  old.pause()
+  film=pending
+  pending=null
+  film.id='film'
+  film.onended=ended
+  old.replaceWith(film)
+  old.removeAttribute('src')
+  old.load()
+ }else{
+  discardPending()
+  film.src=source(n)
+ }
  film.hidden=false
- film.src='../videos/video'+(n||10)+'.mp4'
  film.setAttribute('aria-label',titles[n]+' — '+arabic[n])
  film.play().catch(()=>{})
  animation?.cancel()
@@ -130,7 +172,8 @@ function play(n,angle=null){
  if(screen.getBoundingClientRect().top<0 || screen.getBoundingClientRect().bottom>window.innerHeight)screen.scrollIntoView({block:'start'})
 }
 get('start').onclick=()=>play(0)
-film.onended=()=>{film.hidden=true;get('start').hidden=false;document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed','false'))}
+function ended(){film.hidden=true;get('start').hidden=false;document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed','false'))}
+film.onended=ended
 get('intro').onclick=()=>play(0)
 for(let n=1;n<=9;n++){
  const a=(-25-(n-1)*32)*Math.PI/180
@@ -158,6 +201,8 @@ for(let n=1;n<=9;n++){
   if(!e.isPrimary || e.button!==0)return
   if(e.pointerType!=='mouse')e.preventDefault()
   if(drag)finish(null,false)
+  checkTouch=null
+  if(e.pointerType==='touch')prepare(n)
   animation?.cancel()
   b.setAttribute('data-held','')
   drag={type:e.pointerType,button:b,id:e.pointerId,n,last:position(e),angle:0,x:e.clientX,y:e.clientY,moved:false}
