@@ -59,6 +59,8 @@ pieces:
   </div>
   <div class="prose">
     <p><em>Phases, 2026,</em> is a mixed media installation that shares the process of weaving from the perspective of the artist, alongside that of Mutaira, a master Sadu weaver. The installation features an interactive video work and two woven pieces that reflect the artist’s ambition to learn the craft of Sadu.</p>
+    <p class="meta">Wool, Wood, Custom Electronics (Rotary phone, Raspberry Pi, Amplifier, Projector)<br>
+    200 × 35 cm, 200 × 35 cm. 50 × 50 × 100 cm</p>
   </div>
 </div>
 <div class="phase-grid">

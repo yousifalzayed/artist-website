@@ -2,7 +2,8 @@
 {
   "title": "In the Light of Growth",
   "year": "2024",
-  "order": 2,
+  "order": 1,
+  "listingCaption": "2024 · Ars Electronica, Post City · Linz, Austria",
   "cover": "images/cover.jpg",
   "coverAlt": "In the Light of Growth — documentation 1",
   "gallery": [
