@@ -73,12 +73,11 @@ let drag,animation
 const stopAngle=n=>60+(n-1)*32
 function finish(e,activate){
  if(!drag || (e && e.pointerId!==drag.id))return
- const {button,id,n,angle,moved}=drag
+ const {button,n,angle,moved}=drag
  drag=null
  button.removeAttribute("data-held")
- plate.style.transform=''
- if(dial.hasPointerCapture(id))dial.releasePointerCapture(id)
  if(activate)play(n,moved?angle:null)
+ else plate.style.transform=''
 }
 // Keep the selected digit independently of the rotating plate and capture lifetime.
 dial.addEventListener('dragstart',e=>e.preventDefault())
@@ -89,12 +88,15 @@ window.addEventListener('touchend',e=>{
  if(drag?.type==='touch' && !e.touches.length)finish(null,true)
 },true)
 window.addEventListener('pointerup',e=>finish(e,true),true)
-window.addEventListener('pointercancel',e=>finish(e,false),true)
+// Mouse release can still arrive after a cancelled pointer stream.
+window.addEventListener('pointercancel',e=>{
+ if(drag?.type!=='mouse')finish(e,false)
+},true)
 window.addEventListener('blur',()=>finish(null,false))
 window.addEventListener('pagehide',()=>finish(null,false))
-window.addEventListener('pointermove',e=>{
+function move(e){
  if(!drag || e.pointerId!==drag.id)return
- if(drag.type==='mouse' && !(e.buttons&1)){finish(e,true);return}
+ if(drag.type==='mouse' && !(e.buttons&1)){finish(null,true);return}
  if(drag.angle>=stopAngle(drag.n))return
  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true
  const samples=e.getCoalescedEvents?.() || []
@@ -105,8 +107,18 @@ window.addEventListener('pointermove',e=>{
  if(drag.angle>=stopAngle(drag.n))break
  }
  plate.style.transform='rotate('+drag.angle+'deg)'
+}
+window.addEventListener('pointermove',move,true)
+window.addEventListener('mousemove',e=>{
+ if(drag?.type==='mouse' && !(e.buttons&1))finish(null,true)
 },true)
 function play(n,angle=null){
+ document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===n)))
+ get('start').hidden=true
+ film.hidden=false
+ film.src='../videos/video'+(n||10)+'.mp4'
+ film.setAttribute('aria-label',titles[n]+' — '+arabic[n])
+ film.play().catch(()=>{})
  animation?.cancel()
  if(n && !matchMedia('(prefers-reduced-motion: reduce)').matches){
  const end=stopAngle(n)
@@ -114,12 +126,6 @@ function play(n,angle=null){
  animation=plate.animate(frames.map(a=>({transform:'rotate('+a+'deg)'})),{duration:angle===null?450+n*90:Math.min(550,120+angle*1.5),easing:'ease-in-out'})
  }
  plate.style.transform=''
- document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===n)))
- get('start').hidden=true
- film.hidden=false
- film.src='../videos/video'+(n||10)+'.mp4'
- film.setAttribute('aria-label',titles[n]+' — '+arabic[n])
- film.play().catch(()=>{})
  const screen=get('screen')
  if(screen.getBoundingClientRect().top<0 || screen.getBoundingClientRect().bottom>window.innerHeight)screen.scrollIntoView({block:'start'})
 }
@@ -150,12 +156,14 @@ for(let n=1;n<=9;n++){
  b.style.top=50+38*Math.sin(a)+'%'
  b.onpointerdown=e=>{
   if(!e.isPrimary || e.button!==0)return
-  e.preventDefault()
+  if(e.pointerType!=='mouse')e.preventDefault()
   if(drag)finish(null,false)
   animation?.cancel()
   b.setAttribute('data-held','')
   drag={type:e.pointerType,button:b,id:e.pointerId,n,last:position(e),angle:0,x:e.clientX,y:e.clientY,moved:false}
-  try{dial.setPointerCapture(e.pointerId)}catch{}
+  if(e.pointerType!=='mouse'){
+   try{dial.setPointerCapture(e.pointerId)}catch{}
+  }
  }
 
  }
