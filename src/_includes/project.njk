@@ -38,9 +38,9 @@ layout: base.njk
   {% if mediaGallery %}
     <div class="gallery-row gallery-media-row" style="--gallery-columns: {{ mediaColumns }}; --gallery-width: 1080px; --portrait-columns: {{ mediaPortraitColumns }}">
     {% for image in mediaGallery %}
-      <figure class="gallery-media-{{ image.kind }}">
+      <figure class="gallery-media-{{ image.kind }}"{% if image.poster %} style="order:0"{% endif %}>
       {% if image.kind == 'video' %}
-        <video controls playsinline preload="metadata" width="{{ image.width }}" height="{{ image.height }}" aria-label="{{ image.alt | escape }}">
+        <video controls playsinline {% if image.poster %}poster="{{ (page.url + image.poster) | url }}" preload="none"{% else %}preload="metadata"{% endif %} width="{{ image.width }}" height="{{ image.height }}" aria-label="{{ image.alt | escape }}">
           <source src="{{ (page.url + image.src) | url }}" type="video/mp4">
           <a href="{{ (page.url + image.src) | url }}">Watch video documentation</a>
         </video>

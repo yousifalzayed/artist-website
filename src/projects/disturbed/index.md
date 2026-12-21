@@ -9,14 +9,25 @@ materials: "Role: create an interactive audio system"
 order: 0.5
 cover: images/installation.webp
 coverAlt: Two views of panoramic projections in a dark gallery
-galleryWidth: 1080
-gallery:
-  - src: images/installation.webp
+mediaColumns: "minmax(0,1fr)"
+mediaPortraitColumns: "minmax(0,1fr)"
+mediaGallery:
+  - kind: square
+    src: images/installation.webp
+    width: 1080
+    height: 1080
     alt: Two views of the Louisiana landscape projections and listening stations in the gallery
-    row: 1
-  - src: images/audio-dials.webp
+  - kind: video
+    src: videos/demo.mp4
+    poster: images/demo.webp
+    width: 1080
+    height: 1080
+    alt: Interactive audio dial demonstration with synchronized voices and Louisiana landscape footage
+  - kind: square
+    src: images/audio-dials.webp
+    width: 763
+    height: 677
     alt: Headphones, wooden audio dial boxes and their wiring above a view of the installed projection
-    row: 2
 ---
 
 ***DISTURBED: Louisiana Section* (2025) – Interactive audio dial boxes**
