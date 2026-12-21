@@ -15,7 +15,7 @@ title: Interactive Interview
 #start svg{opacity:.72}
 #start:focus-visible{outline:2px solid white;outline-offset:-5px}
 #dial button,#questions button{touch-action:manipulation}
-#dial #plate button{touch-action:none;-webkit-user-select:none}
+#dial #plate button{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 
 #phone{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);margin:2rem auto;max-width:1160px}
 #phone video{display:block;width:100%;aspect-ratio:16/9;background:black}
@@ -23,7 +23,7 @@ title: Interactive Interview
 #dial:after{content:"";position:absolute;right:8%;bottom:24%;width:14%;height:2px;background:#222;transform:rotate(-40deg);pointer-events:none}
 #plate{position:absolute;inset:0;border-radius:50%}
 #dial button{position:absolute;transform:translate(-50%,-50%);border:1px solid #ccc;border-radius:50%;background:white;color:#161616;width:17%;aspect-ratio:1;cursor:pointer;font:inherit;font-size:clamp(16px,1.5vw,23px);padding:0}
-#dial button[aria-pressed=true]{background:#191919;color:white}
+#dial button[data-held],#dial button[aria-pressed=true]{background:#191919;color:white}
 #dial #intro{left:50%;top:50%;width:46%;overflow:hidden;background:black}
 #intro img{width:100%;display:block}
 #questions{container-type:inline-size;max-width:1160px;margin:2rem auto}
@@ -69,47 +69,35 @@ title: Interactive Interview
 const get=id=>document.getElementById(id),film=get('film'),plate=get('plate'),dial=get('dial')
 const arabic=['المقدمة','ما هو السدو؟','كيف بدأت رحلتكِ مع السدو؟','كيف تعلّمتِ نقوش السدو والأسس الحسابية التي تقوم عليها؟','ما دلالة نقشة الشجرة في السدو؟','كم من الوقت يستغرق نسج قطعة واحدة؟','كيف تقضين وقتكِ أثناء النسج؟','كيف يشارك أفراد الأسرة في عملية النسج؟','كيف تغيّر السدو مع مرور الوقت؟','كيف ترين مستقبل حياكة السدو؟']
 const titles=['Introduction','What is Sadu?','How did your journey with Sadu begin?','How did you learn the patterns and their mathematics?','What does the Shajarah pattern mean?','How long does it take to weave a piece?','How do you pass the time while weaving?','How does the family take part?','How has Sadu changed over time?','What future do you see for Sadu?']
-let drag,animation,retryId
-// The stop is at 35 degrees. The leading edge of a hole arrives before its centre.
-const stopAngle=n=>60+(n-1)*32-Math.asin(.085/.38)*180/Math.PI
+let drag,animation
+const stopAngle=n=>60+(n-1)*32
 function finish(e,activate){
  if(!drag || (e && e.pointerId!==drag.id))return
  const {button,id,n,angle,moved}=drag
  drag=null
+ button.removeAttribute("data-held")
  plate.style.transform=''
  if(button.hasPointerCapture(id))button.releasePointerCapture(id)
  if(activate)play(n,moved?angle:null)
 }
-window.addEventListener('pointerup',e=>{
- if(retryId===e.pointerId){
-  retryId=null
-  if(film.paused && !film.ended)film.play().catch(()=>{})
- }
- finish(e,true)
-},true)
+window.addEventListener('pointerup',e=>finish(e,true),true)
 window.addEventListener('pointercancel',e=>finish(e,false),true)
 window.addEventListener('blur',()=>finish(null,false))
 window.addEventListener('pagehide',()=>finish(null,false))
 window.addEventListener('pointermove',e=>{
  if(!drag || e.pointerId!==drag.id)return
- if(e.pointerType==='mouse' && !(e.buttons&1)){finish(e,true);return}
+ if(drag.angle>=stopAngle(drag.n))return
  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true
  const samples=e.getCoalescedEvents?.() || []
  for(const point of [...samples,e]){
  const now=position(point)
  drag.angle=Math.max(0,Math.min(stopAngle(drag.n),drag.angle+(now-drag.last+540)%360-180))
  drag.last=now
- if(drag.angle>=stopAngle(drag.n)){
-  finish(e,true)
-  // Some mobile browsers first permit audio on pointerup.
-  if(e.pointerType!=='mouse')retryId=e.pointerId
-  return
- }
+ if(drag.angle>=stopAngle(drag.n))break
  }
  plate.style.transform='rotate('+drag.angle+'deg)'
 },true)
 function play(n,angle=null){
- retryId=null
  animation?.cancel()
  if(n && !matchMedia('(prefers-reduced-motion: reduce)').matches){
  const end=stopAngle(n)
@@ -154,7 +142,7 @@ for(let n=1;n<=9;n++){
  b.onpointerdown=e=>{
   if(!e.isPrimary || e.button!==0 || drag)return
   animation?.cancel()
-  retryId=null
+  b.setAttribute('data-held','')
   drag={button:b,id:e.pointerId,n,last:position(e),angle:0,x:e.clientX,y:e.clientY,moved:false}
   b.setPointerCapture(e.pointerId)
  }
