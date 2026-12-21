@@ -2,10 +2,10 @@
 layout: project.njk
 title: Disturbed
 year: "2025"
-residency: Louisiana Section
-exhibition: Louisiana Section
+residency: SAIC Galleries, Chicago
+exhibition: SAIC Galleries, Chicago
 residencyCredit: "In Collaboration with Tirtza Even."
-materials: "Role: create an interactive audio system"
+mediaGalleryWidth: 480
 order: 0.5
 cover: images/installation.webp
 coverAlt: Two views of panoramic projections in a dark gallery

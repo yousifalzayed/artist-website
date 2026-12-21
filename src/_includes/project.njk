@@ -36,7 +36,7 @@ layout: base.njk
   {% endif %}
   {% if not videoFlyer %}<div class="gallery">{% endif %}
   {% if mediaGallery %}
-    <div class="gallery-row gallery-media-row" style="--gallery-columns: {{ mediaColumns }}; --gallery-width: 1080px; --portrait-columns: {{ mediaPortraitColumns }}">
+    <div class="gallery-row gallery-media-row" style="--gallery-columns: {{ mediaColumns }}; --gallery-width: {{ mediaGalleryWidth | default(1080) }}px; --portrait-columns: {{ mediaPortraitColumns }}">
     {% for image in mediaGallery %}
       <figure class="gallery-media-{{ image.kind }}"{% if image.poster %} style="order:0"{% endif %}>
       {% if image.kind == 'video' %}
