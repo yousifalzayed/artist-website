@@ -6,7 +6,7 @@ title: Interactive Interview
 <a class="back" href="../">← Phases</a>
 <h1 class="interview-title">Interactive Interview</h1><p class="meta">2026</p>
 <style>
-.interview-title,.interview-title + .meta{text-align:center}
+.interview-title,.interview-title + .meta{text-align:left}
 .interview-title{margin:12px 0 4px}
 #screen{min-width:0;background:#000;color:#fff}
 #screen [hidden]{display:none}
@@ -15,7 +15,7 @@ title: Interactive Interview
 #start svg{opacity:.72}
 #start:focus-visible{outline:2px solid white;outline-offset:-5px}
 #dial button,#questions button{touch-action:manipulation}
-#plate button{touch-action:none}
+#dial #plate button{touch-action:none;-webkit-user-select:none}
 
 #phone{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);margin:2rem auto;max-width:1160px}
 #phone video{display:block;width:100%;aspect-ratio:16/9;background:black}
@@ -63,23 +63,42 @@ title: Interactive Interview
 <div id="plate"></div>
 <button id="intro" aria-label="Replay introduction — إعادة تشغيل المقدمة"><img alt="" src="../images/label.jpg"></button>
 </div></div>
-<audio id="sound" preload="auto" src="../videos/click.m4a"></audio>
 <div id="questions"></div>
 <script>
 (()=>{
-const get=id=>document.getElementById(id),film=get('film'),plate=get('plate'),dial=get('dial'),sound=get('sound')
+const get=id=>document.getElementById(id),film=get('film'),plate=get('plate'),dial=get('dial')
 const arabic=['المقدمة','ما هو السدو؟','كيف بدأت رحلتكِ مع السدو؟','كيف تعلّمتِ نقوش السدو والأسس الحسابية التي تقوم عليها؟','ما دلالة نقشة الشجرة في السدو؟','كم من الوقت يستغرق نسج قطعة واحدة؟','كيف تقضين وقتكِ أثناء النسج؟','كيف يشارك أفراد الأسرة في عملية النسج؟','كيف تغيّر السدو مع مرور الوقت؟','كيف ترين مستقبل حياكة السدو؟']
 const titles=['Introduction','What is Sadu?','How did your journey with Sadu begin?','How did you learn the patterns and their mathematics?','What does the Shajarah pattern mean?','How long does it take to weave a piece?','How do you pass the time while weaving?','How does the family take part?','How has Sadu changed over time?','What future do you see for Sadu?']
 let drag,animation
-function play(n,angle=0){
+function finish(e,activate){
+ if(!drag || (e && e.pointerId!==drag.id))return
+ const {button,id,n,angle,moved}=drag
+ drag=null
+ plate.style.transform=''
+ if(button.hasPointerCapture(id))button.releasePointerCapture(id)
+ if(activate)play(n,moved?angle:null)
+}
+window.addEventListener('pointerup',e=>finish(e,true),true)
+window.addEventListener('pointercancel',e=>finish(e,false),true)
+window.addEventListener('blur',()=>finish(null,false))
+window.addEventListener('pagehide',()=>finish(null,false))
+window.addEventListener('pointermove',e=>{
+ if(!drag || e.pointerId!==drag.id)return
+ if(e.pointerType==='mouse' && !(e.buttons&1)){finish(e,true);return}
+ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true
+ const now=position(e)
+ drag.angle=Math.max(0,Math.min(60+(drag.n-1)*32,drag.angle+(now-drag.last+540)%360-180))
+ drag.last=now
+ plate.style.transform='rotate('+drag.angle+'deg)'
+},true)
+function play(n,angle=null){
  animation?.cancel()
  if(n && !matchMedia('(prefers-reduced-motion: reduce)').matches){
  const end=60+(n-1)*32
- animation=plate.animate([angle,end,0].map(a=>({transform:'rotate('+a+'deg)'})),{duration:450+n*90,easing:'ease-in-out'})
+ const frames=angle===null?[0,end,0]:[angle,0]
+ animation=plate.animate(frames.map(a=>({transform:'rotate('+a+'deg)'})),{duration:angle===null?450+n*90:Math.min(550,120+angle*1.5),easing:'ease-in-out'})
  }
  plate.style.transform=''
- sound.pause()
- if(n){sound.currentTime=0;sound.play().catch(()=>{})}
  document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===n)))
  get('start').hidden=true
  film.hidden=false
@@ -109,20 +128,18 @@ for(let n=1;n<=9;n++){
    ar.textContent=arabic[n]
    b.append(number,en,ar)
  }
- b.onclick=()=>play(n)
+ b.onclick=e=>{if(target!==plate || e.detail===0)play(n)}
  target.append(b)
  if(target===plate){
  b.style.left=50+38*Math.cos(a)+'%'
  b.style.top=50+38*Math.sin(a)+'%'
- b.onpointerdown=e=>{if(!e.isPrimary)return;animation?.cancel();b.setPointerCapture(e.pointerId);drag={last:position(e),angle:0,n}}
- b.onpointermove=e=>{if(!drag||drag.n!==n)return
- const now=position(e)
- drag.angle=Math.max(0,Math.min(60+(n-1)*32,drag.angle+(now-drag.last+540)%360-180))
- drag.last=now
- plate.style.transform='rotate('+drag.angle+'deg)'}
- b.onpointerup=()=>{if(!drag)return;const angle=drag.angle;drag=null
- if(angle>4){b.onclick=e=>{if(!e.detail)play(n)};setTimeout(()=>b.onclick=()=>play(n),400);play(n,angle)}}
- b.onpointercancel=()=>{drag=null;plate.style.transform=''}
+ b.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0 || drag)return
+  animation?.cancel()
+  drag={button:b,id:e.pointerId,n,last:position(e),angle:0,x:e.clientX,y:e.clientY,moved:false}
+  b.setPointerCapture(e.pointerId)
+ }
+ b.onlostpointercapture=e=>finish(e,false)
  }
  }
 }
