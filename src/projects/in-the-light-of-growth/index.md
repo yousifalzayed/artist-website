@@ -41,6 +41,7 @@
   ],
   "source": "https://www.yousifalzayed.com/portfolio-collections/my-portfolio/in-the-light-of-growth",
   "exhibition": "Ars Electronica, Post City · Linz, Austria",
+  "residencyCredit": "Work was created within an Art & Science Residency at The Nagel Lab, within the University of Chicago's Physics Department",
   "galleryWidth": 1080
 }
 ---
