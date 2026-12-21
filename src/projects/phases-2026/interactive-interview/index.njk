@@ -4,7 +4,7 @@ title: Interactive Interview
 ---
 <article class="project-page">
 <a class="back" href="../">← Phases</a>
-<h1>Interactive Interview</h1><p class="meta">2026</p>
+<h1>Interactive Interview <span lang="ar" dir="rtl">مقابلة تفاعلية</span></h1><p class="meta">2026</p>
 <style>
 #phone{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);margin:2rem auto;max-width:1160px}
 #phone video{display:block;width:100%;aspect-ratio:16/9;background:black}
@@ -16,21 +16,30 @@ title: Interactive Interview
 #dial #intro{left:50%;top:50%;width:46%;overflow:hidden;background:black}
 #intro img{width:100%;display:block}
 #questions{max-width:740px;margin:2rem auto}
-#questions button{display:block;text-align:left;width:100%;padding:.9rem 0;background:none;border:0;border-top:1px solid #ccc;font:inherit;color:inherit;cursor:pointer}
+#questions button{display:grid;grid-template-columns:1.5rem 1fr 1fr;gap:1rem;align-items:baseline;text-align:left;width:100%;padding:.9rem 0;background:none;border:0;border-top:1px solid #ccc;font:inherit;color:inherit;cursor:pointer}
 #questions button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){ #phone{grid-template-columns:1fr}#dial{width:min(82%,320px)}}
+#questions [lang="ar"],.phone-guide [lang="ar"]{text-align:right;line-height:1.7}
+.phone-guide{display:flex;justify-content:space-between;gap:1rem;max-width:1160px;margin:2rem auto 0}
+@media(max-width:760px){
+  #questions button{grid-template-columns:1.2rem 1fr;gap:.4rem}
+  #questions [lang="ar"]{grid-column:2}
+  .phone-guide{display:grid;gap:.4rem}
+}
 </style>
+<p class="phone-guide"><span>Tap or dial a number from 1 to 9 to hear a question and answer.</span><span lang="ar" dir="rtl">اضغط على رقم من ١ إلى ٩ أو أدر القرص للاستماع إلى السؤال والإجابة.</span></p>
 <div id="phone">
-<video id="film" playsinline controls preload="metadata" src="../videos/video10.mp4#t=0.2" aria-label="Interview introduction"></video>
-<div id="dial" role="group" aria-label="Tap or turn a number to play">
+<video id="film" playsinline controls preload="metadata" src="../videos/video10.mp4#t=0.2" aria-label="Interview introduction — مقدمة المقابلة"></video>
+<div id="dial" role="group" aria-label="Tap or turn a number to play — اضغط على رقم أو أدر القرص للتشغيل">
 <div id="plate"></div>
-<button id="intro" aria-label="Replay introduction"><img alt="" src="../images/label.jpg"></button>
+<button id="intro" aria-label="Replay introduction — إعادة تشغيل المقدمة"><img alt="" src="../images/label.jpg"></button>
 </div></div>
 <audio id="sound" preload="auto" src="../videos/click.m4a"></audio>
 <div id="questions"></div>
 <script>
 (()=>{
 const get=id=>document.getElementById(id),film=get('film'),plate=get('plate'),dial=get('dial'),sound=get('sound')
+const arabic=['المقدمة','ما هو السدو؟','كيف بدأت رحلتكِ مع السدو؟','كيف تعلّمتِ نقوش السدو والأسس الحسابية التي تقوم عليها؟','ما دلالة نقشة الشجرة في السدو؟','كم من الوقت يستغرق نسج قطعة واحدة؟','كيف تقضين وقتكِ أثناء النسج؟','كيف يشارك أفراد الأسرة في عملية النسج؟','كيف تغيّر السدو مع مرور الوقت؟','كيف ترين مستقبل حياكة السدو؟']
 const titles=['Introduction','What is Sadu?','How did your journey with Sadu begin?','How did you learn the patterns and their mathematics?','What does the Shajarah pattern mean?','How long does it take to weave a piece?','How do you pass the time while weaving?','How does the family take part?','How has Sadu changed over time?','What future do you see for Sadu?']
 let drag,animation
 function play(n,angle=0){
@@ -44,7 +53,7 @@ function play(n,angle=0){
  if(n){sound.currentTime=0;sound.play().catch(()=>{})}
  document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===n)))
  film.src='../videos/video'+(n||10)+'.mp4'
- film.setAttribute('aria-label',titles[n])
+ film.setAttribute('aria-label',titles[n]+' — '+arabic[n])
  film.play().catch(()=>{})
 }
 get('intro').onclick=()=>play(0)
@@ -53,8 +62,18 @@ for(let n=1;n<=9;n++){
  for(const target of [plate,get('questions')]){
  const b=document.createElement('button')
  b.dataset.track=n
- b.textContent=target===plate?n:n+'　'+titles[n]
- b.setAttribute('aria-label',n+' '+titles[n])
+ if(target===plate){
+   b.textContent=n
+   b.setAttribute('aria-label',n+' '+titles[n]+' — '+arabic[n])
+ }else{
+   const number=document.createElement('span'),en=document.createElement('span'),ar=document.createElement('span')
+   number.textContent=n
+   en.textContent=titles[n]
+   ar.lang='ar'
+   ar.dir='rtl'
+   ar.textContent=arabic[n]
+   b.append(number,en,ar)
+ }
  b.onclick=()=>play(n)
  target.append(b)
  if(target===plate){

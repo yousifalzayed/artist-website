@@ -32,8 +32,7 @@ pieces:
     <p class="meta"><em>Logic Of The Loom, SADI 2026.</em><br>Group exhibition, Yousif Alzayed, Rua AlAwadhi, Qutaiba Buyabes, Amani Taleb, Shoug Alshaya.</p>
   </div>
   <div class="prose">
-    <p><em>Phases, 2026, </em>is a Mixed Media Installation that shares the process of weaving through from the perspective of the artist, alongside the perspective of Mutaira, a Master Sadu weaver. Mutaira is featured in the project within an interview with Sharifa Abu Shalfa, as they discuss how her journey with Sadu began, the significance of various Sadu patterns, and the amount of time that goes into a single piece. Audience members are encouraged to interact with the piece using a telephone, by dialing a single-digit number that corresponds to one of nine interview questions. The interview is accompanied by video projection that contains English &amp; Arabic captions for accessibility.</p>
-    <p>The Video Installation is accompanied by two woven pieces that reflect the artist's ambition to learn the craft of Sadu, and was accomplished with the help of the Insij workshop series at Sadu House. These pieces focus on the amount of time that it takes to create a Sadu weaving, and compares this process to ecological time scales such as lunar phases and tree branching. Where each horizontal stitch carries the weight of slow growth and daily movement, the governing forces that help create a Sadu weaving.</p>
+    <p><em>Phases, 2026,</em> is a mixed media installation that shares the process of weaving from the perspective of the artist, alongside that of Mutaira, a master Sadu weaver. The installation features an interactive video work and two woven pieces that reflect the artist’s ambition to learn the craft of Sadu.</p>
     <p>Materials: Wool, Wood, Custom Electronics (Rotary phone, Raspberry Pi, Amplifier, Projector)</p>
   </div>
 </div>
