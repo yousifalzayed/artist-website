@@ -1,5 +1,79 @@
 ---
 layout: base.njk
-title: "Interactive Interview"
+title: Interactive Interview
 ---
-<article class="project-page"><a class="back" href="{{ '/projects/phases-2026/' | url }}">← Phases (SADI Residency)</a><h1>Interactive Interview</h1><p class="meta">2026</p><img src="{{ '/projects/phases-2026/images/Artwork 3.JPG' | url }}" alt="Interactive Interview" style="width:100%;height:auto"><p>Interactive version forthcoming.</p></article>
+<article class="project-page">
+<a class="back" href="../">← Phases (SADI Residency)</a>
+<h1>Interactive Interview</h1><p class="meta">2026</p>
+<style>
+#phone{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);margin:2rem auto;max-width:1160px}
+#phone video{display:block;width:100%;aspect-ratio:16/9;background:black}
+#dial{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;border-radius:50%;background:#f4f3ef;border:1px solid #ccc;touch-action:none;user-select:none}
+#dial:after{content:"";position:absolute;right:8%;bottom:24%;width:14%;height:2px;background:#222;transform:rotate(-40deg);pointer-events:none}
+#plate{position:absolute;inset:0;border-radius:50%}
+#dial button{position:absolute;transform:translate(-50%,-50%);border:1px solid #ccc;border-radius:50%;background:white;color:#161616;width:17%;aspect-ratio:1;cursor:pointer;font:inherit;font-size:clamp(16px,1.5vw,23px);padding:0}
+#dial button[aria-pressed=true],#dial button:hover{background:#191919;color:white}
+#dial #intro{left:50%;top:50%;width:46%;overflow:hidden;background:black}
+#intro img{width:100%;display:block}
+#questions{max-width:740px;margin:2rem auto}
+#questions button{display:block;text-align:left;width:100%;padding:.9rem 0;background:none;border:0;border-top:1px solid #ccc;font:inherit;color:inherit;cursor:pointer}
+#questions button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){#phone{grid-template-columns:1fr}#dial{width:min(82%,320px)}}
+</style>
+<div id="phone">
+<video id="film" playsinline controls preload="metadata" src="../videos/video10.mp4#t=0.2" aria-label="Interview introduction"></video>
+<div id="dial" role="group" aria-label="Tap or turn a number to play">
+<div id="plate"></div>
+<button id="intro" aria-label="Replay introduction"><img alt="" src="../images/label.jpg"></button>
+</div></div>
+<audio id="sound" preload="auto" src="../videos/click.m4a"></audio>
+<div id="questions"></div>
+<script>
+(()=>{
+const get=id=>document.getElementById(id),film=get('film'),plate=get('plate'),dial=get('dial'),sound=get('sound')
+const titles=['Introduction','What is Sadu?','How did your journey with Sadu begin?','How did you learn the patterns and their mathematics?','What does the Shajarah pattern mean?','How long does it take to weave a piece?','How do you pass the time while weaving?','How does the family take part?','How has Sadu changed over time?','What future do you see for Sadu?']
+let drag,animation
+function play(n,angle=0){
+ animation?.cancel()
+ if(n && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const end=60+(n-1)*32
+ animation=plate.animate([angle,end,0].map(a=>({transform:'rotate('+a+'deg)'})),{duration:450+n*90,easing:'ease-in-out'})
+ }
+ plate.style.transform=''
+ sound.pause()
+ if(n){sound.currentTime=0;sound.play().catch(()=>{})}
+ document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.track===n)))
+ film.src='../videos/video'+(n||10)+'.mp4'
+ film.setAttribute('aria-label',titles[n])
+ film.play().catch(()=>{})
+}
+get('intro').onclick=()=>play(0)
+for(let n=1;n<=9;n++){
+ const a=(-25-(n-1)*32)*Math.PI/180
+ for(const target of [plate,get('questions')]){
+ const b=document.createElement('button')
+ b.dataset.track=n
+ b.textContent=target===plate?n:n+'　'+titles[n]
+ b.setAttribute('aria-label',n+' '+titles[n])
+ b.onclick=()=>play(n)
+ target.append(b)
+ if(target===plate){
+ b.style.left=50+38*Math.cos(a)+'%'
+ b.style.top=50+38*Math.sin(a)+'%'
+ b.onpointerdown=e=>{if(!e.isPrimary)return;animation?.cancel();b.setPointerCapture(e.pointerId);drag={last:position(e),angle:0,n}}
+ b.onpointermove=e=>{if(!drag||drag.n!==n)return
+ const now=position(e)
+ drag.angle=Math.max(0,Math.min(60+(n-1)*32,drag.angle+(now-drag.last+540)%360-180))
+ drag.last=now
+ plate.style.transform='rotate('+drag.angle+'deg)'}
+ b.onpointerup=()=>{if(!drag)return;const angle=drag.angle;drag=null
+ if(angle>4){b.onclick=e=>{if(!e.detail)play(n)};setTimeout(()=>b.onclick=()=>play(n),400);play(n,angle)}}
+ b.onpointercancel=()=>{drag=null;plate.style.transform=''}
+ }
+ }
+}
+function position(e){const r=dial.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI}
+document.addEventListener('keydown',e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-9]$/.test(e.key))play(+e.key)})
+})()
+</script>
+</article>
