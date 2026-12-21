@@ -69,7 +69,9 @@ title: Interactive Interview
 const get=id=>document.getElementById(id),film=get('film'),plate=get('plate'),dial=get('dial')
 const arabic=['المقدمة','ما هو السدو؟','كيف بدأت رحلتكِ مع السدو؟','كيف تعلّمتِ نقوش السدو والأسس الحسابية التي تقوم عليها؟','ما دلالة نقشة الشجرة في السدو؟','كم من الوقت يستغرق نسج قطعة واحدة؟','كيف تقضين وقتكِ أثناء النسج؟','كيف يشارك أفراد الأسرة في عملية النسج؟','كيف تغيّر السدو مع مرور الوقت؟','كيف ترين مستقبل حياكة السدو؟']
 const titles=['Introduction','What is Sadu?','How did your journey with Sadu begin?','How did you learn the patterns and their mathematics?','What does the Shajarah pattern mean?','How long does it take to weave a piece?','How do you pass the time while weaving?','How does the family take part?','How has Sadu changed over time?','What future do you see for Sadu?']
-let drag,animation
+let drag,animation,retryId
+// The stop is at 35 degrees. The leading edge of a hole arrives before its centre.
+const stopAngle=n=>60+(n-1)*32-Math.asin(.085/.38)*180/Math.PI
 function finish(e,activate){
  if(!drag || (e && e.pointerId!==drag.id))return
  const {button,id,n,angle,moved}=drag
@@ -78,7 +80,13 @@ function finish(e,activate){
  if(button.hasPointerCapture(id))button.releasePointerCapture(id)
  if(activate)play(n,moved?angle:null)
 }
-window.addEventListener('pointerup',e=>finish(e,true),true)
+window.addEventListener('pointerup',e=>{
+ if(retryId===e.pointerId){
+  retryId=null
+  if(film.paused && !film.ended)film.play().catch(()=>{})
+ }
+ finish(e,true)
+},true)
 window.addEventListener('pointercancel',e=>finish(e,false),true)
 window.addEventListener('blur',()=>finish(null,false))
 window.addEventListener('pagehide',()=>finish(null,false))
@@ -86,15 +94,25 @@ window.addEventListener('pointermove',e=>{
  if(!drag || e.pointerId!==drag.id)return
  if(e.pointerType==='mouse' && !(e.buttons&1)){finish(e,true);return}
  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true
- const now=position(e)
- drag.angle=Math.max(0,Math.min(60+(drag.n-1)*32,drag.angle+(now-drag.last+540)%360-180))
+ const samples=e.getCoalescedEvents?.() || []
+ for(const point of [...samples,e]){
+ const now=position(point)
+ drag.angle=Math.max(0,Math.min(stopAngle(drag.n),drag.angle+(now-drag.last+540)%360-180))
  drag.last=now
+ if(drag.angle>=stopAngle(drag.n)){
+  finish(e,true)
+  // Some mobile browsers first permit audio on pointerup.
+  if(e.pointerType!=='mouse')retryId=e.pointerId
+  return
+ }
+ }
  plate.style.transform='rotate('+drag.angle+'deg)'
 },true)
 function play(n,angle=null){
+ retryId=null
  animation?.cancel()
  if(n && !matchMedia('(prefers-reduced-motion: reduce)').matches){
- const end=60+(n-1)*32
+ const end=stopAngle(n)
  const frames=angle===null?[0,end,0]:[angle,0]
  animation=plate.animate(frames.map(a=>({transform:'rotate('+a+'deg)'})),{duration:angle===null?450+n*90:Math.min(550,120+angle*1.5),easing:'ease-in-out'})
  }
@@ -136,6 +154,7 @@ for(let n=1;n<=9;n++){
  b.onpointerdown=e=>{
   if(!e.isPrimary || e.button!==0 || drag)return
   animation?.cancel()
+  retryId=null
   drag={button:b,id:e.pointerId,n,last:position(e),angle:0,x:e.clientX,y:e.clientY,moved:false}
   b.setPointerCapture(e.pointerId)
  }
