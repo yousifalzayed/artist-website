@@ -15,11 +15,11 @@ title: Interactive Interview
 #start svg{opacity:.72}
 #start:focus-visible{outline:2px solid white;outline-offset:-5px}
 #dial button,#questions button{touch-action:manipulation}
-#dial #plate button{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#dial #plate button{touch-action:none;-webkit-user-drag:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 
 #phone{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);margin:2rem auto;max-width:1160px}
 #phone video{display:block;width:100%;aspect-ratio:16/9;background:black}
-#dial{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;border-radius:50%;background:#f4f3ef;border:1px solid #ccc;touch-action:pan-y;user-select:none}
+#dial{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;border-radius:50%;background:#f4f3ef;border:1px solid #ccc;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 #dial:after{content:"";position:absolute;right:8%;bottom:24%;width:14%;height:2px;background:#222;transform:rotate(-40deg);pointer-events:none}
 #plate{position:absolute;inset:0;border-radius:50%}
 #dial button{position:absolute;transform:translate(-50%,-50%);border:1px solid #ccc;border-radius:50%;background:white;color:#161616;width:17%;aspect-ratio:1;cursor:pointer;font:inherit;font-size:clamp(16px,1.5vw,23px);padding:0}
@@ -77,15 +77,24 @@ function finish(e,activate){
  drag=null
  button.removeAttribute("data-held")
  plate.style.transform=''
- if(button.hasPointerCapture(id))button.releasePointerCapture(id)
+ if(dial.hasPointerCapture(id))dial.releasePointerCapture(id)
  if(activate)play(n,moved?angle:null)
 }
+// Keep the selected digit independently of the rotating plate and capture lifetime.
+dial.addEventListener('dragstart',e=>e.preventDefault())
+window.addEventListener('mouseup',e=>{
+ if(e.button===0 && drag?.type==='mouse')finish(null,true)
+},true)
+window.addEventListener('touchend',e=>{
+ if(drag?.type==='touch' && !e.touches.length)finish(null,true)
+},true)
 window.addEventListener('pointerup',e=>finish(e,true),true)
 window.addEventListener('pointercancel',e=>finish(e,false),true)
 window.addEventListener('blur',()=>finish(null,false))
 window.addEventListener('pagehide',()=>finish(null,false))
 window.addEventListener('pointermove',e=>{
  if(!drag || e.pointerId!==drag.id)return
+ if(drag.type==='mouse' && !(e.buttons&1)){finish(e,true);return}
  if(drag.angle>=stopAngle(drag.n))return
  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true
  const samples=e.getCoalescedEvents?.() || []
@@ -140,13 +149,15 @@ for(let n=1;n<=9;n++){
  b.style.left=50+38*Math.cos(a)+'%'
  b.style.top=50+38*Math.sin(a)+'%'
  b.onpointerdown=e=>{
-  if(!e.isPrimary || e.button!==0 || drag)return
+  if(!e.isPrimary || e.button!==0)return
+  e.preventDefault()
+  if(drag)finish(null,false)
   animation?.cancel()
   b.setAttribute('data-held','')
-  drag={button:b,id:e.pointerId,n,last:position(e),angle:0,x:e.clientX,y:e.clientY,moved:false}
-  b.setPointerCapture(e.pointerId)
+  drag={type:e.pointerType,button:b,id:e.pointerId,n,last:position(e),angle:0,x:e.clientX,y:e.clientY,moved:false}
+  try{dial.setPointerCapture(e.pointerId)}catch{}
  }
- b.onlostpointercapture=e=>finish(e,false)
+
  }
  }
 }
