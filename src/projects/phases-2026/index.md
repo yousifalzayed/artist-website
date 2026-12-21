@@ -8,9 +8,9 @@ coverAlt: Interactive Interview installation
 layout: base.njk
 templateEngineOverride: njk
 pieces:
-  - { name: "Lunar (Awarjan)", slug: lunar, view: "Artwork 1.webp", thumbnail: Artwork1-a.webp }
+  - { name: "Blue Awarjan weaving", slug: lunar, view: "Artwork 1.webp", thumbnail: Artwork1-a.webp }
   - { name: "Interactive Interview", slug: interactive-interview, view: "Artwork 3.webp", thumbnail: dial.svg }
-  - { name: "Cycles (Shajara)", slug: cycles, view: "Artwork 2.webp", thumbnail: Artwork2-a.webp }
+  - { name: "Multicoloured Shajarah weaving", slug: cycles, view: "Artwork 2.webp", thumbnail: Artwork2-a.webp }
 ---
 <style>
 .phases h2{font-size:1rem;font-weight:400;margin:3rem 0 1rem}
