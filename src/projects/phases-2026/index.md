@@ -33,7 +33,6 @@ pieces:
   </div>
   <div class="prose">
     <p><em>Phases, 2026,</em> is a mixed media installation that shares the process of weaving from the perspective of the artist, alongside that of Mutaira, a master Sadu weaver. The installation features an interactive video work and two woven pieces that reflect the artist’s ambition to learn the craft of Sadu.</p>
-    <p>Materials: Wool, Wood, Custom Electronics (Rotary phone, Raspberry Pi, Amplifier, Projector)</p>
   </div>
 </div>
 <div class="phase-grid">
@@ -49,7 +48,7 @@ pieces:
 </div>
 <h2>Exhibition Opening</h2>
 <div class="phase-grid">
-{% for n in [1,2,3,4,5,6] %}
+{% for n in [2,1,3,4,5,6] %}
   <img src="{{ (page.url + 'images/Opening-' + n + '.JPG') | url }}" alt="Exhibition opening {{ n }}" loading="lazy">
 {% endfor %}
 </div>

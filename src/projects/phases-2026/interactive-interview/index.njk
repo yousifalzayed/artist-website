@@ -4,8 +4,10 @@ title: Interactive Interview
 ---
 <article class="project-page">
 <a class="back" href="../">← Phases</a>
-<h1>Interactive Interview <span lang="ar" dir="rtl">مقابلة تفاعلية</span></h1><p class="meta">2026</p>
+<h1 class="interview-title">Interactive Interview <span lang="ar" dir="rtl">مقابلة تفاعلية</span></h1><p class="meta">2026</p>
 <style>
+.interview-title{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.interview-title [lang="ar"]{margin-left:auto}
 #phone{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);margin:2rem auto;max-width:1160px}
 #phone video{display:block;width:100%;aspect-ratio:16/9;background:black}
 #dial{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;border-radius:50%;background:#f4f3ef;border:1px solid #ccc;touch-action:none;user-select:none}
@@ -15,19 +17,17 @@ title: Interactive Interview
 #dial button[aria-pressed=true],#dial button:hover{background:#191919;color:white}
 #dial #intro{left:50%;top:50%;width:46%;overflow:hidden;background:black}
 #intro img{width:100%;display:block}
-#questions{max-width:740px;margin:2rem auto}
-#questions button{display:grid;grid-template-columns:1.5rem 1fr 1fr;gap:1rem;align-items:baseline;text-align:left;width:100%;padding:.9rem 0;background:none;border:0;border-top:1px solid #ccc;font:inherit;color:inherit;cursor:pointer}
+#questions{container-type:inline-size;max-width:1160px;margin:2rem auto}
+#questions button{display:grid;grid-template-columns:1.5rem 1.12fr 1fr;gap:1rem;align-items:baseline;text-align:left;width:100%;padding:.9rem 0;background:none;border:0;border-top:1px solid #ccc;font:inherit;color:inherit;cursor:pointer}
 #questions button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){ #phone{grid-template-columns:1fr}#dial{width:min(82%,320px)}}
-#questions [lang="ar"],.phone-guide [lang="ar"]{text-align:right;line-height:1.7}
-.phone-guide{display:flex;justify-content:space-between;gap:1rem;max-width:1160px;margin:2rem auto 0}
-@media(max-width:760px){
-  #questions button{grid-template-columns:1.2rem 1fr;gap:.4rem}
+#questions [lang="ar"]{text-align:right;line-height:1.7}
+#questions button{font-size:clamp(14px,1.52cqw,16px)}
+@container (max-width:890px){
+  #questions button{grid-template-columns:1.2rem 1fr;gap:.4rem;font-size:1rem}
   #questions [lang="ar"]{grid-column:2}
-  .phone-guide{display:grid;gap:.4rem}
 }
 </style>
-<p class="phone-guide"><span>Tap or dial a number from 1 to 9 to hear a question and answer.</span><span lang="ar" dir="rtl">اضغط على رقم من ١ إلى ٩ أو أدر القرص للاستماع إلى السؤال والإجابة.</span></p>
 <div id="phone">
 <video id="film" playsinline controls preload="metadata" src="../videos/video10.mp4#t=0.2" aria-label="Interview introduction — مقدمة المقابلة"></video>
 <div id="dial" role="group" aria-label="Tap or turn a number to play — اضغط على رقم أو أدر القرص للتشغيل">
