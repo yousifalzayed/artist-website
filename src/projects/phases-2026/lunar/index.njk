@@ -1,6 +1,45 @@
 ---
 layout: base.njk
-title: "Phases — Awarjan"
+title: "Phases — Uwairjan"
 ---
-<style>@media(max-width:650px){ main:has(.weaving){margin-top:24px}.weaving .back{display:inline-flex;align-items:center;min-height:44px}}</style>
-<article class="project-page weaving"><a class="back" href="{{ '/projects/phases-2026/' | url }}">← Phases</a><p class="meta">2026</p><img src="{{ '/projects/phases-2026/images/Artwork1-a.webp' | url }}" alt="Blue and cream Awarjan weaving" style="width:100%;height:auto"></article>
+<style>
+.uwairjan .overview,.uwairjan .details{display:grid;gap:clamp(14px,2vw,30px);align-items:start}
+.uwairjan .overview{grid-template-columns:minmax(19rem,1fr) minmax(0,2.15fr);margin:2rem 0 clamp(14px,2vw,30px);gap:3vw}
+.uwairjan .details{grid-template-columns:minmax(0,1151fr) repeat(2,minmax(0,1367fr))}
+.uwairjan .note{max-width:52ch;line-height:1.55}
+.uwairjan .note p{margin:0 0 1em}
+.uwairjan .note .specs{margin:2em 0 0;font-size:.92em;line-height:1.6}
+.uwairjan :is(.overview,.details) a{display:block;cursor:zoom-in}
+.uwairjan img{display:block;width:100%;height:auto;max-height:none}
+.uwairjan .event{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(8px,1vw,16px);align-items:center}
+.uwairjan .event a:first-child{grid-row:span 2}
+@media(max-width:960px){.uwairjan .overview{grid-template-columns:1fr;gap:24px}.uwairjan .note{max-width:66ch}}
+@media(max-width:700px){
+ main:has(.uwairjan){margin-top:24px}
+ .uwairjan .back{display:inline-flex;align-items:center;min-height:44px}
+ .uwairjan .overview,.uwairjan .details{grid-template-columns:1fr;gap:16px}
+ .uwairjan .overview{margin:1em 0 16px}
+ .uwairjan .event{grid-template-columns:1fr 1fr}
+ .uwairjan .event a:first-child{grid-area:1/1/2/3}
+}
+</style>
+<article class="project-page uwairjan">
+<a class="back" href="../">← Phases</a>
+<div class="overview">
+<div class="note">
+<p>This work focuses on the time it takes to create a Sadu weaving, comparing this process to the phases of the moon. Each horizontal stitch carries the weight of daily movement, reflecting the gradual transition from one lunar phase to the next.</p>
+<p>This weave uses the Uwairjan technique and the Midkhar pattern in the center, with the Aein pattern along the edges.</p>
+<p class="specs">165 cm × 27 cm<br>211 Warp Ends, 209 Weft Picks</p>
+</div>
+<div class="event" role="group" aria-label="Exhibition photographs">
+<a href="../images/Artwork%201.webp"><img src="../images/Artwork%201.webp" width="2048" height="1365" alt="Blue and cream Sadu weaving suspended in front of a mirror" fetchpriority="high"></a>
+<a href="../images/Artwork1-a.webp"><img src="../images/Artwork1-a.webp" width="2048" height="1365" alt="View from below of the lit weaving and its reflection"></a>
+<a href="../images/close-up-1.webp"><img src="../images/close-up-1.webp" width="2048" height="1365" alt="Close-up of the blue and white geometric pattern under the exhibition lights"></a>
+</div>
+</div>
+<div class="details" role="group" aria-label="Studio photographs">
+<a href="../images/SADI-Textiles-Alzayed-02.webp"><img src="../images/SADI-Textiles-Alzayed-02.webp" width="1151" height="2048" alt="Full studio view of the blue weaving with fringes at both ends" loading="lazy"></a>
+<a href="../images/SADI-Textiles-Alzayed-03.webp"><img src="../images/SADI-Textiles-Alzayed-03.webp" width="1367" height="2048" alt="Upper fringe and alternating blue and white triangles" loading="lazy"></a>
+<a href="../images/SADI-Textiles-Alzayed-08.webp"><img src="../images/SADI-Textiles-Alzayed-08.webp" width="1367" height="2048" alt="Detail of the changing central pattern between two Aein borders" loading="lazy"></a>
+</div>
+</article>
